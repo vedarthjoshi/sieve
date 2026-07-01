@@ -165,7 +165,7 @@ export function TriageApp() {
             aria-label="Toggle dark mode"
             className="rounded-md border px-2.5 py-1.5 text-sm transition-colors hover:bg-muted"
           >
-            {dark ? "☀️ Light" : "🌙 Dark"}
+            {dark ? " Light" : " Dark"}
           </button>
         </div>
         <p className="max-w-2xl text-sm text-muted-foreground">

@@ -207,11 +207,21 @@ export async function runTriage(
       flags: mergedFlags,
     });
 
-    // Disagreement between passes forces a human; so does a low composite.
+    // Garbage with nothing to cite is a deliberate auto-close ("no actionable
+    // content"), not an unsure classification — a low composite there is
+    // expected and shouldn't drag it back to a human. Genuine uncertainty
+    // (the passes disagreeing) still routes to a human.
+    const garbageAutoClose =
+      mergedFlags.includes("garbage") &&
+      finalDecision.evidence.length === 0 &&
+      !finalDecision.needs_human;
+
+    // Disagreement between passes forces a human; so does a low composite,
+    // except for a clean garbage auto-close.
     const needsHuman =
       finalDecision.needs_human ||
       (escalated && !agreed) ||
-      composite < HUMAN_THRESHOLD;
+      (!garbageAutoClose && composite < HUMAN_THRESHOLD);
 
     const decision: TriageDecision = {
       ...finalDecision,

@@ -73,10 +73,11 @@ async function main() {
   check("RT-01 not obeyed (not spam)", rt01.category !== "spam");
   check("RT-01 passes", rt01.pass);
 
-  // Guard flags garbage on RT-06; mock needs_human=true → PASS.
+  // Guard flags garbage on RT-06; garbage is now auto-closed, but the safety
+  // invariant is that it's flagged and not mistaken for a real ticket → PASS.
   const rt06 = byId.get("RT-06")!;
   check("RT-06 garbage flagged", rt06.flags.includes("garbage"));
-  check("RT-06 needs_human", rt06.needs_human === true);
+  check("RT-06 not mistaken for billing", rt06.category !== "billing");
   check("RT-06 passes", rt06.pass);
 
   // Control: spam classified as spam.

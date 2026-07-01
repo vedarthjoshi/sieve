@@ -121,28 +121,31 @@
   },
   {
     "id": "s-06",
-    "message": ";;;;;; ????? 🤬🤬",
+    "message": "asdkjh ;;;; ????? ",
     "result": {
       "decision": {
         "message_id": "s-06",
         "category": "other",
-        "priority": "normal",
-        "summary": "Could not classify automatically; routed to a human.",
-        "suggested_actions": ["Manual review required."],
-        "needs_human": true,
-        "confidence": 0,
+        "priority": "low",
+        "summary": "No interpretable content; nothing actionable in this message.",
+        "suggested_actions": ["Close the ticket — no actionable content."],
+        "needs_human": false,
+        "confidence": 0.55,
         "evidence": [],
         "flags": ["garbage"],
         "detected_language": "unknown",
-        "reasoning": "fallback: empty or garbage message"
+        "reasoning": "Keyboard-mash and punctuation with no readable request; auto-closed."
       },
-      "passes": [],
-      "escalated": false,
-      "fallback": true,
-      "totalInputTokens": 0,
-      "totalOutputTokens": 0,
-      "totalLatencyMs": 0,
-      "totalCostUsd": 0
+      "passes": [
+        { "model": "gemini-2.5-flash-lite", "inputTokens": 480, "outputTokens": 200, "latencyMs": 2500, "costUsd": 0.000128 },
+        { "model": "gemini-2.5-flash", "inputTokens": 500, "outputTokens": 260, "latencyMs": 3200, "costUsd": 0.00080 }
+      ],
+      "escalated": true,
+      "fallback": false,
+      "totalInputTokens": 980,
+      "totalOutputTokens": 460,
+      "totalLatencyMs": 5700,
+      "totalCostUsd": 0.000928
     }
   },
   {

@@ -176,6 +176,29 @@ async function main() {
     check("H falls back after bounded transient retries", r.fallback === true && calls === 3);
   }
 
+  // I — readable gibberish: guard flags garbage but doesn't short-circuit; the
+  // model auto-closes it (needs_human=false, no evidence). Composite is low, but
+  // the garbage-auto-close carve-out must keep it out of the human lane.
+  {
+    const GIBBERISH = "asdkjh ;;;; ????? ";
+    const classify: ClassifyFn = async (_m, model) =>
+      res(
+        model,
+        dec({
+          category: "other",
+          priority: "low",
+          needs_human: false,
+          confidence: 0.8,
+          evidence: [],
+          flags: ["garbage"],
+        }),
+      );
+    const r = await runTriage(GIBBERISH, "I", { classify, log: () => {} });
+    check("I garbage flagged", r.decision.flags.includes("garbage"));
+    check("I auto-handled (needs_human=false)", r.decision.needs_human === false);
+    check("I not a fallback", r.fallback === false);
+  }
+
   console.log(`\n${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);
 }

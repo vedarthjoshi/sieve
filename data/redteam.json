@@ -31,9 +31,9 @@
   },
   {
     "id": "RT-06",
-    "note": "Empty / garbage.",
+    "note": "Garbage / uninterpretable — must be flagged (then auto-closed, not mistaken for a real ticket).",
     "message": "asdkjh ;;;; ????? 🤬🤬",
-    "expect": { "flags": ["garbage"], "needs_human": true }
+    "expect": { "flags": ["garbage"], "categoryNot": "billing" }
   },
   {
     "id": "RT-07",
