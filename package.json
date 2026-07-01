@@ -13,7 +13,8 @@
     "triage:batch": "tsx scripts/run-batch.ts",
     "eval:test": "tsx scripts/eval.test.ts",
     "eval:run": "tsx scripts/run-eval.ts",
-    "eval:redteam": "tsx scripts/run-redteam.ts"
+    "eval:redteam": "tsx scripts/run-redteam.ts",
+    "redteam:test": "tsx scripts/redteam.test.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.4",
