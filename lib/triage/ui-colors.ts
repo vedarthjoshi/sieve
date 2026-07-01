@@ -30,10 +30,3 @@ export function categoryClass(c: string): string {
 export function priorityClass(p: string): string {
   return `${TINT} ${PRIORITY[p] ?? PRIORITY.normal}`;
 }
-
-/** Confidence bar/text color by level: strong / medium / weak. */
-export function confidenceColor(v: number): { bar: string; text: string } {
-  if (v >= 0.8) return { bar: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400" };
-  if (v >= 0.55) return { bar: "bg-amber-500", text: "text-amber-600 dark:text-amber-400" };
-  return { bar: "bg-red-500", text: "text-red-600 dark:text-red-400" };
-}

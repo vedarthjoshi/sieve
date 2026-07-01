@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { QueueView } from "@/components/triage/QueueView";
@@ -52,7 +52,28 @@ export function TriageApp() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sampleLoaded, setSampleLoaded] = useState(false);
+  const [dark, setDark] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Pick up the saved preference (or the OS setting) on first load.
+  useEffect(() => {
+    const stored = localStorage.getItem("theme");
+    const isDark =
+      stored === "dark" ||
+      (stored === null &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
+    setDark(isDark);
+    document.documentElement.classList.toggle("dark", isDark);
+  }, []);
+
+  function toggleTheme() {
+    setDark((prev) => {
+      const next = !prev;
+      document.documentElement.classList.toggle("dark", next);
+      localStorage.setItem("theme", next ? "dark" : "light");
+      return next;
+    });
+  }
 
   async function importMessagesFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -131,14 +152,21 @@ export function TriageApp() {
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
       <header className="mb-8 flex flex-col gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-lg font-bold text-primary-foreground shadow-sm">
-            ▲
-          </span>
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-lg font-bold text-primary-foreground shadow-sm">
+              ▲
+            </span>
             <h1 className="text-2xl font-semibold tracking-tight">Triage Desk</h1>
             {sampleLoaded && <Badge variant="secondary">sample run</Badge>}
           </div>
+          <button
+            onClick={toggleTheme}
+            aria-label="Toggle dark mode"
+            className="rounded-md border px-2.5 py-1.5 text-sm transition-colors hover:bg-muted"
+          >
+            {dark ? "☀️ Light" : "🌙 Dark"}
+          </button>
         </div>
         <p className="max-w-2xl text-sm text-muted-foreground">
           Structured, cited triage decisions for a batch of customer messages —

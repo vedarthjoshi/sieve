@@ -1,15 +1,10 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import type { TriageItem } from "@/lib/triage/types";
 import { EvidenceText } from "./EvidenceText";
-import {
-  categoryClass,
-  priorityClass,
-  confidenceColor,
-} from "@/lib/triage/ui-colors";
+import { categoryClass, priorityClass } from "@/lib/triage/ui-colors";
 
 function ConfidenceBar({ value }: { value: number }) {
   const pct = Math.round(value * 100);
-  const c = confidenceColor(value);
   return (
     <div className="flex items-center gap-2">
       <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
@@ -17,11 +12,11 @@ function ConfidenceBar({ value }: { value: number }) {
       </span>
       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
         <div
-          className={`h-full rounded-full transition-all ${c.bar}`}
+          className="h-full rounded-full bg-primary transition-all"
           style={{ width: `${pct}%` }}
         />
       </div>
-      <span className={`w-9 text-right text-xs font-semibold tabular-nums ${c.text}`}>
+      <span className="w-9 text-right text-xs font-semibold tabular-nums text-muted-foreground">
         {pct}%
       </span>
     </div>
@@ -32,8 +27,8 @@ export function MessageCard({ item }: { item: TriageItem }) {
   const d = item.result.decision;
   return (
     <Card
-      className={`gap-0 overflow-hidden py-0 shadow-sm transition-shadow hover:shadow-md ${
-        d.needs_human ? "border-l-4 border-l-primary" : ""
+      className={`gap-0 overflow-hidden border-l-4 py-0 shadow-sm transition-shadow hover:shadow-md ${
+        d.needs_human ? "border-l-primary" : "border-l-emerald-500"
       }`}
     >
       <CardHeader className="gap-2 border-b bg-muted/30 px-4 py-3">
