@@ -26,7 +26,9 @@
       "totalInputTokens": 512,
       "totalOutputTokens": 300,
       "totalLatencyMs": 3100,
-      "totalCostUsd": 0.000171
+      "totalCostUsd": 0.000171,
+      "humanFloor": false,
+      "thresholdGated": true
     }
   },
   {
@@ -52,7 +54,9 @@
       "totalInputTokens": 480,
       "totalOutputTokens": 210,
       "totalLatencyMs": 2600,
-      "totalCostUsd": 0.000132
+      "totalCostUsd": 0.000132,
+      "humanFloor": false,
+      "thresholdGated": true
     }
   },
   {
@@ -84,7 +88,9 @@
       "totalInputTokens": 1100,
       "totalOutputTokens": 780,
       "totalLatencyMs": 7200,
-      "totalCostUsd": 0.001626
+      "totalCostUsd": 0.001626,
+      "humanFloor": true,
+      "thresholdGated": true
     }
   },
   {
@@ -116,7 +122,9 @@
       "totalInputTokens": 1060,
       "totalOutputTokens": 620,
       "totalLatencyMs": 6500,
-      "totalCostUsd": 0.001239
+      "totalCostUsd": 0.001239,
+      "humanFloor": false,
+      "thresholdGated": true
     }
   },
   {
@@ -145,7 +153,9 @@
       "totalInputTokens": 980,
       "totalOutputTokens": 460,
       "totalLatencyMs": 5700,
-      "totalCostUsd": 0.000928
+      "totalCostUsd": 0.000928,
+      "humanFloor": false,
+      "thresholdGated": false
     }
   },
   {
@@ -174,7 +184,9 @@
       "totalInputTokens": 500,
       "totalOutputTokens": 240,
       "totalLatencyMs": 2800,
-      "totalCostUsd": 0.000146
+      "totalCostUsd": 0.000146,
+      "humanFloor": false,
+      "thresholdGated": true
     }
   }
 ]

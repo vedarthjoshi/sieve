@@ -128,6 +128,7 @@ function assemble(
   escalated: boolean,
   fallback: boolean,
   error?: string,
+  gating?: { humanFloor: boolean; thresholdGated: boolean },
 ): TriageResult {
   return {
     decision,
@@ -139,6 +140,9 @@ function assemble(
     totalLatencyMs: passes.reduce((s, p) => s + p.latencyMs, 0),
     totalCostUsd: round6(passes.reduce((s, p) => s + p.costUsd, 0)),
     error,
+    // A fallback always goes to a human and isn't threshold-gated.
+    humanFloor: gating?.humanFloor ?? fallback,
+    thresholdGated: gating?.thresholdGated ?? false,
   };
 }
 
@@ -216,12 +220,13 @@ export async function runTriage(
       finalDecision.evidence.length === 0 &&
       !finalDecision.needs_human;
 
+    // Reasons a ticket goes to a human regardless of the confidence threshold.
+    const humanFloor = finalDecision.needs_human || (escalated && !agreed);
+
     // Disagreement between passes forces a human; so does a low composite,
     // except for a clean garbage auto-close.
     const needsHuman =
-      finalDecision.needs_human ||
-      (escalated && !agreed) ||
-      (!garbageAutoClose && composite < HUMAN_THRESHOLD);
+      humanFloor || (!garbageAutoClose && composite < HUMAN_THRESHOLD);
 
     const decision: TriageDecision = {
       ...finalDecision,
@@ -231,7 +236,10 @@ export async function runTriage(
       needs_human: needsHuman,
     };
 
-    return assemble(decision, passes, escalated, false);
+    return assemble(decision, passes, escalated, false, undefined, {
+      humanFloor,
+      thresholdGated: !garbageAutoClose,
+    });
   } catch (err) {
     // Any unrecovered failure → fallback, never crash the batch.
     const reason = err instanceof Error ? err.message : String(err);

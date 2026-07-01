@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { QueueView } from "@/components/triage/QueueView";
 import { TrustDashboard } from "@/components/triage/TrustDashboard";
 import { EvalPanel } from "@/components/triage/EvalPanel";
 import type { TriageItem } from "@/lib/triage/types";
+import {
+  applyThreshold,
+  DEFAULT_HUMAN_THRESHOLD,
+} from "@/lib/triage/threshold";
 import type { EvalReport } from "@/lib/eval/types";
 import type { RedTeamReport } from "@/lib/eval/redteam";
 import sampleMessagesJson from "@/data/sample-messages.json";
@@ -53,7 +57,17 @@ export function TriageApp() {
   const [error, setError] = useState<string | null>(null);
   const [sampleLoaded, setSampleLoaded] = useState(false);
   const [dark, setDark] = useState(false);
+  const [threshold, setThreshold] = useState(DEFAULT_HUMAN_THRESHOLD);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Re-split the queue at the chosen handoff threshold — no re-running needed.
+  const displayItems = useMemo(
+    () => (items ? items.map((it) => applyThreshold(it, threshold)) : null),
+    [items, threshold],
+  );
+  const reviewCount = displayItems?.filter(
+    (i) => i.result.decision.needs_human,
+  ).length;
 
   // Pick up the saved preference (or the OS setting) on first load.
   useEffect(() => {
@@ -234,16 +248,51 @@ export function TriageApp() {
         ))}
       </nav>
 
+      {displayItems && view !== "eval" && (
+        <div className="mb-6 rounded-xl border bg-card p-4 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+              Human-handoff threshold
+            </div>
+            <span className="text-xs text-muted-foreground">
+              {reviewCount} of {displayItems.length} routed to a human
+            </span>
+          </div>
+          <div className="mt-3 flex items-center gap-3">
+            <span className="w-8 text-xs tabular-nums text-muted-foreground">0%</span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={Math.round(threshold * 100)}
+              onChange={(e) => setThreshold(Number(e.target.value) / 100)}
+              className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-muted accent-primary"
+              aria-label="Human-handoff confidence threshold"
+            />
+            <span className="w-9 text-xs tabular-nums text-muted-foreground">100%</span>
+            <span className="w-12 text-right text-sm font-semibold tabular-nums text-primary">
+              {Math.round(threshold * 100)}%
+            </span>
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Tickets whose confidence falls below this are routed to a human.
+            Adjusting it re-splits the queue instantly — no re-running.
+          </p>
+        </div>
+      )}
+
       {view === "queue" &&
-        (items ? (
-          <QueueView items={items} />
+        (displayItems ? (
+          <QueueView items={displayItems} />
         ) : (
           <EmptyState />
         ))}
 
       {view === "dashboard" &&
-        (items ? (
-          <TrustDashboard items={items} />
+        (displayItems ? (
+          <TrustDashboard items={displayItems} />
         ) : (
           <EmptyState />
         ))}
