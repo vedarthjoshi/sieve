@@ -16,6 +16,13 @@ export interface CallMetrics {
   costUsd: number;
 }
 
+/** A message paired with its triage result — the unit the UI renders. */
+export interface TriageItem {
+  id: string;
+  message: string;
+  result: TriageResult;
+}
+
 /** The full result for one message: the decision plus everything measured. */
 export interface TriageResult {
   decision: TriageDecision;
