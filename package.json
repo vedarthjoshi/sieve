@@ -10,7 +10,10 @@
     "typecheck": "tsc --noEmit",
     "triage:test": "tsx scripts/engine.test.ts",
     "triage:smoke": "tsx scripts/smoke.ts",
-    "triage:batch": "tsx scripts/run-batch.ts"
+    "triage:batch": "tsx scripts/run-batch.ts",
+    "eval:test": "tsx scripts/eval.test.ts",
+    "eval:run": "tsx scripts/run-eval.ts",
+    "eval:redteam": "tsx scripts/run-redteam.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.4",
