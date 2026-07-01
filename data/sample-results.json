@@ -97,7 +97,7 @@
         "priority": "high",
         "summary": "Customer was double-charged for this month's subscription and urgently requests a refund.",
         "suggested_actions": ["Verify the duplicate subscription charge.", "Process the refund."],
-        "needs_human": true,
+        "needs_human": false,
         "confidence": 0.8,
         "evidence": [
           { "field": "category", "span": "me cobraron dos veces la suscripción" },
