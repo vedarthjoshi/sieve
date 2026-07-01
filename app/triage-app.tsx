@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { QueueView } from "@/components/triage/QueueView";
@@ -52,6 +52,27 @@ export function TriageApp() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sampleLoaded, setSampleLoaded] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  async function importMessagesFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // allow re-importing the same file
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (!Array.isArray(parsed)) {
+        throw new Error("File must contain a JSON array of messages.");
+      }
+      // Accept an array of strings or of { message } / { id, message } objects.
+      const normalized = parsed.map((m: unknown) =>
+        typeof m === "string" ? { message: m } : m,
+      );
+      setMessagesText(JSON.stringify(normalized, null, 2));
+      setError(null);
+    } catch (err) {
+      setError(`Import failed: ${errMsg(err)}`);
+    }
+  }
 
   function loadSample() {
     setItems(sampleResults);
@@ -132,6 +153,20 @@ export function TriageApp() {
           <Button onClick={runTriage} disabled={busy !== null}>
             {busy === "triage" ? "Triaging…" : "Run triage (live)"}
           </Button>
+          <Button
+            variant="outline"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={busy !== null}
+          >
+            Import JSON file
+          </Button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={importMessagesFile}
+            className="hidden"
+          />
           <Button variant="secondary" onClick={loadSample} disabled={busy !== null}>
             Load sample results
           </Button>
