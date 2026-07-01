@@ -31,6 +31,19 @@ const realSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 /** Longest retry-after we'll honor inline before giving up to a fallback. */
 const MAX_RETRY_WAIT_MS = 15_000;
 
+/**
+ * A hard quota / billing exhaustion (daily free-tier cap hit, or prepay credits
+ * depleted). Retrying cannot recover this today, so we fail fast instead of
+ * burning minutes on backoff — and log it distinctly so the terminal names
+ * Gemini as the cause.
+ */
+function isQuotaExhausted(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err ?? "");
+  return /exceeded your current quota|prepayment credits are depleted|prepay|RESOURCE_EXHAUSTED|check your plan and billing/i.test(
+    msg,
+  );
+}
+
 /** A transient API failure worth retrying (overload / rate limit / 5xx). */
 function isTransient(err: unknown): boolean {
   const e = err as { isRetryable?: boolean; statusCode?: number } | null;
@@ -70,6 +83,9 @@ async function classifyWithRetry(
       return await fn(message, modelId);
     } catch (err) {
       lastErr = err;
+      // A daily-quota / depleted-credits error will not recover on retry —
+      // stop immediately so the batch fails fast instead of stalling for minutes.
+      if (isQuotaExhausted(err)) throw lastErr;
       if (isTransient(err)) {
         const wait =
           retryAfterMs(err) ?? Math.min(8000, 1000 * 2 ** transientTries);
@@ -209,7 +225,16 @@ export async function runTriage(
   } catch (err) {
     // Any unrecovered failure → fallback, never crash the batch.
     const reason = err instanceof Error ? err.message : String(err);
-    log(`[fallback] ${id}: ${reason}`);
+    if (isQuotaExhausted(err)) {
+      // Loud, unmistakable line so you can tell at a glance it's Gemini billing,
+      // not a bug in the pipeline.
+      log(
+        `[GEMINI QUOTA] ${id}: Gemini API rejected the call — quota exhausted or prepay credits depleted. ` +
+          `Add/refresh billing at https://ai.studio/projects (or wait for the daily free-tier reset). Failing fast; no retries.`,
+      );
+    } else {
+      log(`[fallback] ${id}: ${reason}`);
+    }
     const flags = guard(message).flags;
     return assemble(fallbackDecision(id, flags, reason), passes, false, true, reason);
   }

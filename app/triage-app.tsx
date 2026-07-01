@@ -130,10 +130,15 @@ export function TriageApp() {
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
-      <header className="mb-6 flex flex-col gap-2">
+      <header className="mb-8 flex flex-col gap-3">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">Triage Desk</h1>
-          {sampleLoaded && <Badge variant="secondary">sample run</Badge>}
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-lg font-bold text-primary-foreground shadow-sm">
+            ▲
+          </span>
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl font-semibold tracking-tight">Triage Desk</h1>
+            {sampleLoaded && <Badge variant="secondary">sample run</Badge>}
+          </div>
         </div>
         <p className="max-w-2xl text-sm text-muted-foreground">
           Structured, cited triage decisions for a batch of customer messages —
@@ -141,8 +146,11 @@ export function TriageApp() {
         </p>
       </header>
 
-      <section className="mb-6 space-y-3 rounded-lg border p-4">
-        <div className="text-sm font-medium">Messages (JSON array)</div>
+      <section className="mb-6 space-y-3 rounded-xl border bg-card p-4 shadow-sm">
+        <div className="flex items-center gap-2 text-sm font-medium">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+          Messages (JSON array)
+        </div>
         <textarea
           value={messagesText}
           onChange={(e) => setMessagesText(e.target.value)}
@@ -182,15 +190,15 @@ export function TriageApp() {
         </div>
       )}
 
-      <nav className="mb-6 flex gap-1 border-b">
+      <nav className="mb-6 inline-flex gap-1 rounded-lg border bg-muted/40 p-1">
         {TABS.map((t) => (
           <button
             key={t.key}
             onClick={() => setView(t.key)}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm transition-colors ${
+            className={`rounded-md px-4 py-1.5 text-sm transition-colors ${
               view === t.key
-                ? "border-primary font-medium text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground"
+                ? "bg-background font-medium text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {t.label}

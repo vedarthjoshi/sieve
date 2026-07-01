@@ -14,16 +14,30 @@ function Lane({
 }) {
   return (
     <section className="space-y-3">
-      <div className="flex items-baseline justify-between border-b pb-2">
-        <h2 className={`text-sm font-semibold ${accent ? "text-primary" : ""}`}>
-          {title}
-        </h2>
-        <span className="text-xs text-muted-foreground">
-          {subtitle} · {items.length}
+      <div className="flex items-center justify-between border-b pb-2">
+        <div className="flex items-center gap-2">
+          <span
+            className={`h-2.5 w-2.5 rounded-full ${
+              accent ? "bg-primary" : "bg-emerald-500"
+            }`}
+          />
+          <h2 className="text-sm font-semibold">{title}</h2>
+          <span className="text-xs text-muted-foreground">· {subtitle}</span>
+        </div>
+        <span
+          className={`inline-flex min-w-6 items-center justify-center rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
+            accent
+              ? "bg-primary/10 text-primary"
+              : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+          }`}
+        >
+          {items.length}
         </span>
       </div>
       {items.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">None.</p>
+        <p className="rounded-lg border border-dashed py-8 text-center text-sm text-muted-foreground">
+          None.
+        </p>
       ) : (
         <div className="space-y-3">
           {items.map((i) => (
@@ -41,8 +55,8 @@ export function QueueView({ items }: { items: TriageItem[] }) {
   const auto = items.filter((i) => !i.result.decision.needs_human);
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <Lane title="Queue" subtitle="Auto-handled" items={auto} />
-      <Lane title="Needs review" subtitle="Routed to a human" items={review} accent />
+      <Lane title="Auto-handled" subtitle="cleared by the classifier" items={auto} />
+      <Lane title="Needs review" subtitle="routed to a human" items={review} accent />
     </div>
   );
 }

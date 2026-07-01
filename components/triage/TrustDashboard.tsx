@@ -22,10 +22,18 @@ export function TrustDashboard({ items }: { items: TriageItem[] }) {
     <div className="space-y-6">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((x) => (
-          <Card key={x.label}>
-            <CardContent className="py-4">
-              <div className="text-2xl font-semibold tabular-nums">{x.value}</div>
-              <div className="text-xs text-muted-foreground">{x.label}</div>
+          <Card
+            key={x.label}
+            className="relative overflow-hidden shadow-sm transition-shadow hover:shadow-md"
+          >
+            <span className="absolute inset-y-0 left-0 w-1 bg-primary/70" />
+            <CardContent className="py-4 pl-5">
+              <div className="text-2xl font-semibold tabular-nums tracking-tight">
+                {x.value}
+              </div>
+              <div className="mt-0.5 text-xs font-medium text-muted-foreground">
+                {x.label}
+              </div>
             </CardContent>
           </Card>
         ))}
