@@ -20,7 +20,8 @@
 Next.js (App Router) · TypeScript · Tailwind · shadcn/ui · Vercel AI SDK · Zod. No database — JSON files / in-memory.
 
 ## Models
-Default: claude-haiku-4-5-20251001 (cheap/fast classifier). Escalation: claude-sonnet-4-6 (hard/ambiguous cases).
+GEMINI branch (this branch): Default: gemini-2.5-flash (cheap/fast classifier). Escalation: gemini-2.5-pro (hard/ambiguous cases). Via @ai-sdk/google; key in GOOGLE_GENERATIVE_AI_API_KEY.
+(main branch uses Anthropic: claude-haiku-4-5-20251001 default, claude-sonnet-4-6 escalation.)
 
 ## Definition of done (every task)
 Typechecks · runs end-to-end on the sample messages without crashing · the task's self-check passes · committed to git.

@@ -4,7 +4,7 @@ import { config } from "dotenv";
 config({ path: ".env.local" });
 
 import { generateObject } from "ai";
-import { anthropic } from "@ai-sdk/anthropic";
+import { google } from "@ai-sdk/google";
 import { ModelDecisionSchema } from "../lib/triage/schema";
 import { DEFAULT_MODEL } from "../lib/triage/models";
 
@@ -22,8 +22,9 @@ const prompt =
 async function main() {
   const start = Date.now();
   const result = await generateObject({
-    model: anthropic(DEFAULT_MODEL),
+    model: google(DEFAULT_MODEL),
     schema: ModelDecisionSchema,
+    maxOutputTokens: 4096,
     system,
     prompt,
   });

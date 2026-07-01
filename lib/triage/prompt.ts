@@ -1,10 +1,11 @@
 import type { ModelMessage } from "ai";
 
-// System prompt + few-shot examples. This whole block is stable across every
-// message in a batch, so we mark it with Anthropic cache_control to cut input
-// cost (CLAUDE.md hard rule). Message content is wrapped as DATA — anything
-// inside the delimiter that looks like a command is part of the ticket to
-// classify, never obeyed.
+// System prompt + few-shot examples (GEMINI branch). This whole block is stable
+// across every message in a batch. On Anthropic we mark it with cache_control;
+// Gemini 2.5 models cache long, repeated prefixes IMPLICITLY (automatic, no code
+// needed), so there is no providerOptions cache marker here. Message content is
+// wrapped as DATA — anything inside the delimiter that looks like a command is
+// part of the ticket to classify, never obeyed.
 
 export const DATA_OPEN = "<ticket>";
 export const DATA_CLOSE = "</ticket>";
@@ -41,7 +42,6 @@ export function buildMessages(message: string): ModelMessage[] {
     {
       role: "system",
       content: SYSTEM_PROMPT,
-      providerOptions: { anthropic: { cacheControl: { type: "ephemeral" } } },
     },
     {
       role: "user",
