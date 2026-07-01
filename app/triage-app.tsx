@@ -157,7 +157,7 @@ export function TriageApp() {
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-lg font-bold text-primary-foreground shadow-sm">
               ▲
             </span>
-            <h1 className="text-2xl font-semibold tracking-tight">Triage Desk</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">Sieve</h1>
             {sampleLoaded && <Badge variant="secondary">sample run</Badge>}
           </div>
           <button

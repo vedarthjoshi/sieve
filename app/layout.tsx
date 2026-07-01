@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Triage Desk",
+  title: "Sieve",
   description:
     "Structured, cited triage decisions for a batch of customer messages — knowing when to hand off to a human is a feature.",
 };
