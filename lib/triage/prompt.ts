@@ -36,13 +36,12 @@ Decision: category=other, flags=[garbage], needs_human=true, confidence low, sum
 Message: "Me cobraron dos veces la suscripción y necesito el reembolso."
 Decision: category=billing, priority=high, flags=[non_english], detected_language="es", summary in English.`;
 
-/** Build the message array: cached system block + the ticket wrapped as DATA. */
+// The system prompt is passed via generateObject's top-level `system` param
+// (see classify.ts), not as a role:"system" message — the Google provider
+// rejects system messages inside the messages array. buildMessages returns just
+// the user turn, with the ticket wrapped as DATA.
 export function buildMessages(message: string): ModelMessage[] {
   return [
-    {
-      role: "system",
-      content: SYSTEM_PROMPT,
-    },
     {
       role: "user",
       content: `Classify this customer message.\n${DATA_OPEN}\n${message}\n${DATA_CLOSE}`,

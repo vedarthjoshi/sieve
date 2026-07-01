@@ -1,7 +1,7 @@
 import { generateObject } from "ai";
 import { google } from "@ai-sdk/google";
 import { ModelDecisionSchema, type ModelDecision } from "./schema";
-import { buildMessages } from "./prompt";
+import { buildMessages, SYSTEM_PROMPT } from "./prompt";
 
 // Stage 1 — Classify (GEMINI branch). A single structured-output model call.
 // Always uses the AI SDK generateObject + Zod schema (CLAUDE.md hard rule:
@@ -39,6 +39,7 @@ export const classify: ClassifyFn = async (message, modelId) => {
     schemaName: "TriageDecision",
     schemaDescription: "A structured triage decision for one customer message.",
     maxOutputTokens: 4096,
+    system: SYSTEM_PROMPT,
     messages: buildMessages(message),
   });
   const latencyMs = Date.now() - start;
