@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Set-Location \"C:\\\\Users\\\\joshi\\\\Work\\\\Aegis\"; foreach \\($s in @\\(\"engine.test\",\"eval.test\",\"ui.test\",\"redteam.test\"\\)\\) { $out = npx tsx \"scripts/$s.ts\" 2>&1 | Select-Object -Last 1; Write-Output \"$s -> $out\" })"
+    ]
+  }
+}

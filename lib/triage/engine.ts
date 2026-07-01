@@ -20,21 +20,70 @@ export interface EngineDeps {
   classify: ClassifyFn;
   /** Sink for fallback log lines; defaults to console.warn. Injectable for tests. */
   log?: (line: string) => void;
+  /** Delay between transient retries; injectable so tests don't actually wait. */
+  sleep?: (ms: number) => Promise<void>;
 }
 
 const defaultDeps: EngineDeps = { classify: realClassify };
 
-/** Try a classify call once; on failure retry exactly once, then throw. */
+const realSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** Longest retry-after we'll honor inline before giving up to a fallback. */
+const MAX_RETRY_WAIT_MS = 15_000;
+
+/** A transient API failure worth retrying (overload / rate limit / 5xx). */
+function isTransient(err: unknown): boolean {
+  const e = err as { isRetryable?: boolean; statusCode?: number } | null;
+  if (!e) return false;
+  if (e.isRetryable === true) return true;
+  const c = e.statusCode;
+  return c === 429 || c === 500 || c === 502 || c === 503 || c === 529;
+}
+
+/** Parse a retry-after header (seconds) off an API error, if present. */
+function retryAfterMs(err: unknown): number | null {
+  const e = err as { responseHeaders?: Record<string, string> } | null;
+  const ra = e?.responseHeaders?.["retry-after"];
+  if (!ra) return null;
+  const secs = Number(ra);
+  return Number.isFinite(secs) ? secs * 1000 : null;
+}
+
+/**
+ * Run a classify call with resilient retries:
+ *  - a transient API error (overload / 429 / 5xx) is retried up to twice with
+ *    exponential backoff, honoring the API's retry-after when present (bounded);
+ *  - a one-off non-transient error (e.g. a bad parse) is retried once;
+ *  - anything else throws so the caller emits a fallback.
+ */
 async function classifyWithRetry(
   fn: ClassifyFn,
   message: string,
   modelId: string,
+  sleep: (ms: number) => Promise<void>,
 ) {
-  try {
-    return await fn(message, modelId);
-  } catch {
-    // Retry once (covers a transient failure or a single bad parse).
-    return await fn(message, modelId);
+  let lastErr: unknown;
+  let transientTries = 0;
+  let plainRetried = false;
+  for (;;) {
+    try {
+      return await fn(message, modelId);
+    } catch (err) {
+      lastErr = err;
+      if (isTransient(err)) {
+        const wait =
+          retryAfterMs(err) ?? Math.min(8000, 1000 * 2 ** transientTries);
+        if (transientTries < 2 && wait <= MAX_RETRY_WAIT_MS) {
+          transientTries++;
+          await sleep(wait);
+          continue;
+        }
+      } else if (!plainRetried) {
+        plainRetried = true;
+        continue;
+      }
+      throw lastErr;
+    }
   }
 }
 
@@ -99,6 +148,7 @@ export async function runTriage(
   deps: EngineDeps = defaultDeps,
 ): Promise<TriageResult> {
   const log = deps.log ?? ((l: string) => console.warn(l));
+  const sleep = deps.sleep ?? realSleep;
   const message = rawMessage ?? "";
   const passes: CallMetrics[] = [];
 
@@ -113,7 +163,7 @@ export async function runTriage(
     }
 
     // Pass 1 — cheap classifier.
-    const first = await classifyWithRetry(deps.classify, message, DEFAULT_MODEL);
+    const first = await classifyWithRetry(deps.classify, message, DEFAULT_MODEL, sleep);
     passes.push(metricsFrom(first));
 
     let finalDecision: ModelDecision = first.decision;
@@ -123,7 +173,7 @@ export async function runTriage(
     // Stage 2 — escalation gate.
     if (shouldEscalate(first.decision, g.flags)) {
       escalated = true;
-      const second = await classifyWithRetry(deps.classify, message, ESCALATION_MODEL);
+      const second = await classifyWithRetry(deps.classify, message, ESCALATION_MODEL, sleep);
       passes.push(metricsFrom(second));
       agreed = !passesDisagree(first.decision, second.decision);
       finalDecision = second.decision; // trust the stronger model on escalation

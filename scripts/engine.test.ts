@@ -144,6 +144,38 @@ async function main() {
     check("F garbage fell back", results[1].fallback === true);
   }
 
+  // G — transient overload (503) recovers after backoff retries.
+  {
+    let calls = 0;
+    const classify: ClassifyFn = async (_m, model) => {
+      calls++;
+      if (calls < 3) {
+        throw Object.assign(new Error("model overloaded"), {
+          isRetryable: true,
+          statusCode: 503,
+        });
+      }
+      return res(model, dec({ confidence: 0.9 }));
+    };
+    const r = await runTriage(CLEAN, "G", { classify, log: () => {}, sleep: async () => {} });
+    check("G recovered after transient retries", r.fallback === false && calls === 3);
+    check("G not routed to human", r.decision.needs_human === false);
+  }
+
+  // H — persistent transient error still falls back after bounded retries.
+  {
+    let calls = 0;
+    const classify: ClassifyFn = async () => {
+      calls++;
+      throw Object.assign(new Error("overloaded"), {
+        isRetryable: true,
+        statusCode: 503,
+      });
+    };
+    const r = await runTriage(CLEAN, "H", { classify, log: () => {}, sleep: async () => {} });
+    check("H falls back after bounded transient retries", r.fallback === true && calls === 3);
+  }
+
   console.log(`\n${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);
 }
