@@ -6,7 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "triage:test": "tsx scripts/engine.test.ts",
+    "triage:smoke": "tsx scripts/smoke.ts",
+    "triage:batch": "tsx scripts/run-batch.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.4",
@@ -28,9 +32,11 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dotenv": "^17.4.2",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
     "tailwindcss": "^4",
+    "tsx": "^4.22.4",
     "typescript": "^5"
   }
 }

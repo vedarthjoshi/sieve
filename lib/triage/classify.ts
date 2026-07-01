@@ -1,0 +1,44 @@
+import { generateObject } from "ai";
+import { anthropic } from "@ai-sdk/anthropic";
+import { ModelDecisionSchema, type ModelDecision } from "./schema";
+import { buildMessages } from "./prompt";
+
+// Stage 1 — Classify. A single structured-output model call. Always uses the
+// AI SDK generateObject + Zod schema (CLAUDE.md hard rule: never prompt-and-
+// parse JSON). classify is exposed as an injectable dependency so the engine
+// can be tested against a mock model with no network / no credit.
+
+export interface ClassifyResult {
+  decision: ModelDecision;
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+  latencyMs: number;
+}
+
+export type ClassifyFn = (
+  message: string,
+  modelId: string,
+) => Promise<ClassifyResult>;
+
+/** Real classifier backed by the Anthropic API. */
+export const classify: ClassifyFn = async (message, modelId) => {
+  const start = Date.now();
+  const { object, usage } = await generateObject({
+    model: anthropic(modelId),
+    schema: ModelDecisionSchema,
+    schemaName: "TriageDecision",
+    schemaDescription: "A structured triage decision for one customer message.",
+    maxOutputTokens: 1500,
+    messages: buildMessages(message),
+  });
+  const latencyMs = Date.now() - start;
+
+  return {
+    decision: object,
+    model: modelId,
+    inputTokens: usage?.inputTokens ?? 0,
+    outputTokens: usage?.outputTokens ?? 0,
+    latencyMs,
+  };
+};
